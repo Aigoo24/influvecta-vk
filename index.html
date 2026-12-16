@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INFLUVECTA — получение VK_USER_TOKEN</title>
+  <style>
+    body { font-family: sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    button { padding: 12px 18px; font-size: 16px; cursor: pointer; }
+    pre { margin-top: 20px; padding: 16px; background: #f2f3f5; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <h1>Получение VK_USER_TOKEN</h1>
+  <p>Откройте эту страницу по URL вашего Mini App, нажмите кнопку и подтвердите доступ к видео.</p>
+  <button id="get-token">Получить ключ</button>
+  <pre id="result"></pre>
+  <p>Сохраните полученный <code>access_token</code> локально в <code>parser/vk/.env</code> как <code>VK_USER_TOKEN=...</code> и запустите <code>python parser/vk/vk_publications_parser.py</code>. Не отправляйте ключ в чат.</p>
+
+  <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <script>
+    const APP_ID = 54970765;
+    const result = document.getElementById('result');
+
+    vkBridge.send('VKWebAppInit', {});
+
+    document.getElementById('get-token').addEventListener('click', () => {
+      result.textContent = 'Запрашиваю доступ...';
+      vkBridge.send('VKWebAppGetAuthToken', {
+        app_id: APP_ID,
+        scope: 'video'
+      }).then((data) => {
+        result.textContent =
+          'VK_USER_TOKEN:\n' + data.access_token +
+          '\n\nПрава: ' + data.scope +
+          '\nКлюч действует до: ' + new Date(Number(data.expires) * 1000).toISOString();
+      }).catch((error) => {
+        result.textContent = 'Ошибка:\n' + JSON.stringify(error, null, 2);
+      });
+    });
+  </script>
+</body>
+</html>
